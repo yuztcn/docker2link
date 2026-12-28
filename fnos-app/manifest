@@ -1,13 +1,13 @@
 appname               = docker2link
 version               = 1.0.10
 display_name          = Docker快捷方式
-desc                  = <b>Docker快捷方式</b><br><br>把 Docker 容器一键生成快捷方式到飞牛桌面。<br><br>• 自动读取 Docker 容器的映射端口，点击容器自动填入名称并提取容器图标<br>• 支持自定义网址、自定义图标、新标签打开 / 飞牛窗口内打开<br>• 可设置「所有用户可见」或仅自己可见<br>• 支持编辑（含更换图标）、隐藏（桌面显示开关）与移除，移除不影响容器与数据<br>• 卸载时可选择是否保留 Docker 容器快捷方式<br>• 添加、编辑、隐藏或移除后飞牛桌面即时生效，无需刷新页面<br>• 内置关于页与打赏支持
+desc                  = <b>Docker快捷方式</b><br><br>把 Docker 容器一键生成快捷方式到飞牛桌面。<br><br>• 自动读取 Docker 容器的映射端口，点击容器自动填入名称并提取容器图标<br>• 支持自定义网址、自定义图标、新标签打开 / 飞牛窗口内打开<br>• 可设置「所有用户可见」或仅自己可见<br>• 支持编辑（含更换图标）、隐藏（桌面显示开关）与移除，移除不影响容器与数据<br>• 卸载时可选择是否保留 Docker 容器快捷方式<br>• 添加、编辑、隐藏或移除后飞牛桌面即时生效，无需刷新页面
 platform              = x86
 source                = thirdparty
 maintainer            = yuztcn
-maintainer_url        = https://github.com/yuztcn
+maintainer_url        = https://github.com/yuztcn/docker2link
 distributor           = yuztcn
-distributor_url       = https://github.com/yuztcn
+distributor_url       = https://github.com/yuztcn/docker2link
 developer             = yuztcn
 publisher             = yuztcn
 os_min_version        = 0.9.0
