@@ -1,0 +1,18 @@
+# 构建产物与打包中间目录
+.build/
+dist/
+
+# 本地验证备份（含真实数据，不入库）
+.d2l-safety/
+
+# 本地截图与设计源文件（含内网地址，未随仓库分发）
+tests/screenshots/
+/*.jpeg
+/*.psd
+
+# 测试运行输出
+tests/*.log
+
+# 系统与临时文件
+node_modules/
+.DS_Store

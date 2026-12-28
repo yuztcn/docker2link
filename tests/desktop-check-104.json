@@ -1,0 +1,51 @@
+{
+  "at": "2026-12-20T23:00:41.756Z",
+  "results": [
+    {
+      "name": "已在应用内添加 Adminer 容器快捷方式与 Jellyfin 自定义快捷方式",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "飞牛桌面上出现 Adminer 快捷方式图标",
+      "ok": true,
+      "detail": "{\"x\":714,\"y\":691,\"w\":128,\"h\":98}"
+    },
+    {
+      "name": "飞牛桌面上出现 Jellyfin 影音快捷方式图标",
+      "ok": true,
+      "detail": "{\"x\":714,\"y\":802,\"w\":80,\"h\":80}"
+    },
+    {
+      "name": "桌面图标引用了本应用生成的图标文件（dk-1panel-adminer-w1cn-p9850）",
+      "ok": true,
+      "detail": "<div class=\"inline-flex cursor-pointer flex-col items-center gap-[10px]\" data-desktop-item-context-hotspot=\"true\" role=\"button\" tabindex=\"0\" aria-disabled=\"false\" aria-roledescription=\"sortable\" aria-describedby=\"DndDescribedBy-0\"><div class=\"relative flex size-[52px] shrink-0 flex-row items-center "
+    },
+    {
+      "name": "应用主图标「docker快捷方式」仍在桌面",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "桌面静态图标资源为提取到的 Adminer 图标 PNG（1228 字节）",
+      "ok": true,
+      "detail": "{\"dk-1panel-adminer-w1cn-p9850_64.png\":{\"status\":200,\"type\":\"image/png\",\"size\":1228,\"png\":true},\"dk-1panel-adminer-w1cn-p9850_256.png\":{\"status\":200,\"type\":\"image/png\",\"size\":1228,\"png\":true}}"
+    },
+    {
+      "name": "清理后重新打开桌面：快捷方式图标已消失",
+      "ok": true,
+      "detail": "{\"hasAdminer\":false,\"hasJellyfin\":false,\"hasApp\":true}"
+    },
+    {
+      "name": "清理后应用主图标「docker快捷方式」仍在桌面",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "飞牛桌面页面无 JS 异常",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "errs": []
+}

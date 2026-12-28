@@ -1,0 +1,27 @@
+#!/bin/bash
+# 升级前钩子：标记升级窗口、停止旧进程并清理套接字。
+set -u
+
+TRIM_PKGVAR="${TRIM_PKGVAR:-/var/apps/docker2link/var}"
+PID_FILE="${TRIM_PKGVAR}/app.pid"
+UPGRADE_FLAG="/tmp/docker2link-upgrading"
+
+date +%s > "${UPGRADE_FLAG}" 2>/dev/null || true
+chmod 0666 "${UPGRADE_FLAG}" 2>/dev/null || true
+
+if [ -r "${PID_FILE}" ]; then
+    pid="$(head -n 1 "${PID_FILE}" | tr -d '[:space:]')"
+    if [ -n "${pid}" ] && kill -0 "${pid}" 2>/dev/null; then
+        kill -TERM "${pid}" 2>/dev/null || true
+        count=0
+        while kill -0 "${pid}" 2>/dev/null && [ "${count}" -lt 10 ]; do
+            sleep 1
+            count=$((count + 1))
+        done
+        kill -KILL "${pid}" 2>/dev/null || true
+    fi
+    rm -f "${PID_FILE}"
+fi
+
+rm -f "${TRIM_APPDEST:-}/app.sock" 2>/dev/null || true
+exit 0

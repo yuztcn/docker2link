@@ -1,0 +1,33 @@
+[
+  {
+    "stepTitle": "卸载 Docker快捷方式",
+    "items": [
+      {
+        "type": "tips",
+        "helpText": "卸载前请选择如何处理本应用创建的 Docker 容器快捷方式：<br>• 保留：桌面上的 Docker 容器快捷方式继续保留，重新安装本应用后可继续管理<br>• 删除：同时移除本应用创建的 Docker 容器快捷方式<br>自定义地址快捷方式会随应用卸载一并移除；Docker 容器本身及其数据不受影响。"
+      },
+      {
+        "type": "radio",
+        "field": "wizard_keep_docker_shortcuts",
+        "label": "Docker 容器快捷方式",
+        "initValue": "keep",
+        "options": [
+          {
+            "label": "保留 Docker 容器快捷方式（推荐）",
+            "value": "keep"
+          },
+          {
+            "label": "卸载时一并删除本应用创建的 Docker 容器快捷方式",
+            "value": "delete"
+          }
+        ],
+        "rules": [
+          {
+            "required": true,
+            "message": "请选择是否保留 Docker 容器快捷方式"
+          }
+        ]
+      }
+    ]
+  }
+]

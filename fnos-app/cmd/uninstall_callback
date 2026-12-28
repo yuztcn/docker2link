@@ -1,0 +1,174 @@
+#!/bin/bash
+# 卸载后钩子：
+#   1) 选择"保留 Docker 容器快捷方式"时，飞牛卸载器仍会在本钩子返回后清理 entry 表中
+#      属于本应用的条目。因此这里启动一个脱离当前会话的后台收尾进程：等卸载器清理
+#      完成后，用 uninstall_init 保存的备份把 Docker 快捷方式写回 entry /
+#      user_desktop_entry，并确认条目稳定存在后再退出。
+#   2) 清理残留的 app.sock 与升级标记。
+set -u
+
+export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:${PATH:-}"
+
+log_line() {
+    printf '%s %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$1"
+}
+
+# 备份可能包含 docker.* 与 custom.* 全部条目（升级窗口会保留自定义快捷方式），
+# 计数与通知都按全部本应用条目统计，确保与备份的 expected 一致。
+D2L_COUNT_SQL="SELECT count(*) FROM entry WHERE source = 'trim.app-center' AND app_name = 'docker2link' AND (service_name LIKE 'docker2link.docker.%' OR service_name LIKE 'docker2link.custom.%');"
+
+# 从备份 CSV 恢复 Docker 快捷方式（幂等：已存在的条目/可见性记录不会重复写入）。
+restore_from_backup() {
+    local backup_dir="$1"
+    local entries_csv="${backup_dir}/entries.csv"
+    local ude_csv="${backup_dir}/ude.csv"
+    [ -f "${entries_csv}" ] || return 1
+    local sql_file="${backup_dir}/restore.sql"
+    cat > "${sql_file}" <<SQL
+CREATE TEMP TABLE d2l_entry_restore AS
+SELECT source, app_name, service_name, app_id, app_type, title, "desc", icon, open_type, gateway_socket, gateway_prefix, url, full_url, fn_connect_allow_proxy, is_admin, is_display, display_order, status, file, state, micro_app, native_app, install_time, update_time, created_at, updated_at, feature, app_source
+FROM entry WITH NO DATA;
+\copy d2l_entry_restore (source, app_name, service_name, app_id, app_type, title, "desc", icon, open_type, gateway_socket, gateway_prefix, url, full_url, fn_connect_allow_proxy, is_admin, is_display, display_order, status, file, state, micro_app, native_app, install_time, update_time, created_at, updated_at, feature, app_source) FROM '${entries_csv}' WITH (FORMAT csv, HEADER true)
+INSERT INTO entry (source, app_name, service_name, app_id, app_type, title, "desc", icon, open_type, gateway_socket, gateway_prefix, url, full_url, fn_connect_allow_proxy, is_admin, is_display, display_order, status, file, state, micro_app, native_app, install_time, update_time, created_at, updated_at, feature, app_source)
+SELECT source, app_name, service_name, app_id, app_type, title, "desc", icon, open_type, gateway_socket, gateway_prefix, url, full_url, fn_connect_allow_proxy, is_admin, is_display, display_order, status, file, state, micro_app, native_app, install_time, update_time, created_at, updated_at, feature, app_source
+FROM d2l_entry_restore
+ON CONFLICT (source, app_name, service_name) DO NOTHING;
+SQL
+    if [ -f "${ude_csv}" ]; then
+        cat >> "${sql_file}" <<SQL
+CREATE TEMP TABLE d2l_ude_restore AS
+SELECT uid, parent_id, item_type, app_name, service_name, entry_id, name, folder_path, sort, is_deleted, created_at, updated_at
+FROM user_desktop_entry WITH NO DATA;
+\copy d2l_ude_restore (uid, parent_id, item_type, app_name, service_name, entry_id, name, folder_path, sort, is_deleted, created_at, updated_at) FROM '${ude_csv}' WITH (FORMAT csv, HEADER true)
+INSERT INTO user_desktop_entry (uid, parent_id, item_type, app_name, service_name, entry_id, name, folder_path, sort, is_deleted, created_at, updated_at)
+SELECT r.uid, r.parent_id, r.item_type, r.app_name, r.service_name, r.entry_id, r.name, r.folder_path, r.sort, r.is_deleted, r.created_at, r.updated_at
+FROM d2l_ude_restore r
+WHERE NOT EXISTS (
+    SELECT 1 FROM user_desktop_entry u
+    WHERE u.uid = r.uid AND u.app_name = r.app_name AND u.service_name = r.service_name
+);
+SQL
+    fi
+    if ! psql -X -q -U postgres -d trim_sac -v ON_ERROR_STOP=1 -f "${sql_file}" >/dev/null; then
+        log_line "restore_from_backup failed"
+        return 1
+    fi
+    return 0
+}
+
+# 通知飞牛桌面刷新：调用 trim_sac 的 updateShortcutState，把已恢复条目的 state 写回
+# 当前值，trim_sac 会向桌面推送 entryChange 通知，桌面随即重新拉取入口列表，
+# 这样卸载（保留快捷方式）后无需刷新页面或重开桌面即可继续显示容器快捷方式。
+notify_desktop_refresh() {
+    [ -S /var/run/trim_sac.socket ] || { log_line "notify skipped: trim_sac socket not found"; return 0; }
+    [ -r /usr/trim/etc/machine_id ] || { log_line "notify skipped: machine_id not readable"; return 0; }
+    command -v curl >/dev/null 2>&1 || { log_line "notify skipped: curl not found"; return 0; }
+    local svc
+    svc="$(psql -X -q -U postgres -d trim_sac -Atc "SELECT service_name FROM entry WHERE source = 'trim.app-center' AND app_name = 'docker2link' AND (service_name LIKE 'docker2link.docker.%' OR service_name LIKE 'docker2link.custom.%') ORDER BY id LIMIT 1;" 2>/dev/null)" || svc=""
+    [ -n "${svc}" ] || { log_line "notify skipped: no restored entry"; return 0; }
+    local ts mid sign body resp
+    ts="$(date +%s%3N 2>/dev/null)"
+    case "${ts}" in
+        ''|*[!0-9]*) ts="$(( $(date +%s) * 1000 ))" ;;
+    esac
+    mid="$(tr -d '\r\n' < /usr/trim/etc/machine_id 2>/dev/null)"
+    [ -n "${mid}" ] || return 0
+    sign="$(printf 'trim.sac`%s`%s' "${ts}" "${mid}" | md5sum | awk '{print $1}')"
+    body="{\"appType\":\"installed\",\"sourceName\":\"trim.app-center\",\"appName\":\"docker2link\",\"serviceName\":\"${svc}\",\"state\":\"running\"}"
+    resp="$(curl -s -m 5 --unix-socket /var/run/trim_sac.socket \
+        -H 'Content-Type: application/json' \
+        -H "Sac-Ts: ${ts}" -H "Sac-Sign: ${sign}" \
+        -d "${body}" http://unix/sac/entry/v1/updateShortcutState 2>/dev/null | tr -d '\r\n')"
+    log_line "notify desktop refresh: ${resp:-no response}"
+}
+
+# 后台收尾：等待卸载器清理完成 -> 写回备份 -> 连续确认条目稳定。
+run_restore_keep() {
+    local backup_dir="$1"
+    local entries_csv="${backup_dir}/entries.csv"
+    [ -f "${entries_csv}" ] || return 0
+    local expected
+    expected=$(( $(wc -l < "${entries_csv}") - 1 ))
+    if [ "${expected}" -le 0 ]; then
+        rm -rf "${backup_dir}" 2>/dev/null || true
+        return 0
+    fi
+    log_line "restore worker started, expected=${expected}"
+
+    # 等飞牛卸载器清理 entry 表中的本应用条目（最多约 10 秒）；
+    # 若平台本身不清理，则说明条目已保留，无需恢复。
+    local waited=0 count=""
+    while [ "${waited}" -lt 50 ]; do
+        count="$(psql -X -q -U postgres -d trim_sac -Atc "${D2L_COUNT_SQL}" 2>/dev/null)" || count=""
+        if [ "${count}" = "0" ]; then break; fi
+        sleep 0.2
+        waited=$((waited + 1))
+    done
+    if [ "${count}" != "0" ]; then
+        log_line "entries still present after wait (count=${count}); nothing to restore"
+        rm -rf "${backup_dir}" 2>/dev/null || true
+        return 0
+    fi
+
+    local attempt=1 stable=0 notified=0
+    while [ "${attempt}" -le 5 ] && [ "${stable}" -lt 2 ]; do
+        if restore_from_backup "${backup_dir}"; then
+            if [ "${notified}" = "0" ]; then
+                notify_desktop_refresh
+                notified=1
+            fi
+        fi
+        sleep 0.6
+        local c1 c2
+        c1="$(psql -X -q -U postgres -d trim_sac -Atc "${D2L_COUNT_SQL}" 2>/dev/null)" || c1=""
+        sleep 0.6
+        c2="$(psql -X -q -U postgres -d trim_sac -Atc "${D2L_COUNT_SQL}" 2>/dev/null)" || c2=""
+        log_line "attempt=${attempt} restored count=${c1}/${c2} expected=${expected}"
+        if [ "${c1}" = "${expected}" ] && [ "${c2}" = "${expected}" ]; then
+            stable=$((stable + 1))
+        else
+            stable=0
+            # 条目在恢复后又被清理时需要在下一次写回后重新通知桌面。
+            notified=0
+        fi
+        attempt=$((attempt + 1))
+    done
+    if [ "${stable}" -ge 2 ]; then
+        rm -rf "${backup_dir}" 2>/dev/null || true
+        log_line "restore done"
+        return 0
+    fi
+    log_line "restore failed; backup kept at ${backup_dir}"
+    return 1
+}
+
+if [ "${1:-}" = "--restore-keep" ]; then
+    RESTORE_BACKUP_DIR="${2:-}"
+    if [ -n "${RESTORE_BACKUP_DIR}" ] && [ -d "${RESTORE_BACKUP_DIR}" ]; then
+        RESTORE_LOG="${RESTORE_BACKUP_DIR%/*}/uninstall-restore.log"
+        run_restore_keep "${RESTORE_BACKUP_DIR}" > "${RESTORE_LOG}" 2>&1
+    fi
+    exit 0
+fi
+
+KEEP_DOCKER="${wizard_keep_docker_shortcuts:-${wizard_shortcut_action:-keep}}"
+case "${KEEP_DOCKER}" in
+    delete|remove|false|no) KEEP_DOCKER="delete" ;;
+    *) KEEP_DOCKER="keep" ;;
+esac
+
+DATA_DIR="${TRIM_PKGVAR:-/var/apps/docker2link/var}/data"
+BACKUP_DIR="${DATA_DIR}/.uninstall-keep"
+
+if [ "${KEEP_DOCKER}" = "keep" ] && [ -f "${BACKUP_DIR}/entries.csv" ]; then
+    if [ -f "${BACKUP_DIR}/restore-worker.sh" ]; then
+        setsid nohup bash "${BACKUP_DIR}/restore-worker.sh" --restore-keep "${BACKUP_DIR}" >/dev/null 2>&1 < /dev/null &
+        disown 2>/dev/null || true
+    fi
+else
+    rm -rf "${BACKUP_DIR}" 2>/dev/null || true
+fi
+
+rm -f "${TRIM_APPDEST:-}/app.sock" 2>/dev/null || true
+rm -f "/tmp/docker2link-upgrading" 2>/dev/null || true
+exit 0

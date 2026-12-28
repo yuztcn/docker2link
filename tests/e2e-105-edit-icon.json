@@ -1,0 +1,71 @@
+{
+  "at": "2026-12-20T23:57:14.367Z",
+  "results": [
+    {
+      "name": "测试快捷方式创建成功，初始图标为自动提取的 Adminer 图标（1228 字节）",
+      "ok": true,
+      "detail": "{\"ok\":true,\"size\":1228,\"type\":\"image/png\",\"png\":true,\"imgW\":256,\"src\":\"api/icon?service=docker2link.docker.1Panel-adminer-w1cn-p9850&app=docker2link&v=2026-12-20T23%3A57%3A10.337Z\"}"
+    },
+    {
+      "name": "编辑弹窗图标位可点击更换（初始状态提示“点击左侧图标可更换图标”）",
+      "ok": true,
+      "detail": "{\"w\":256,\"state\":\"点击左侧图标可更换图标\",\"clearHidden\":true}"
+    },
+    {
+      "name": "选择新图标后立即预览（裁剪为 256×256 PNG）并提示保存后生效",
+      "ok": true,
+      "detail": "{\"w\":256,\"state\":\"已选择新图标，保存后生效\",\"clearText\":\"取消更换\"}"
+    },
+    {
+      "name": "保存后卡片图标更换为自定义图标",
+      "ok": true,
+      "detail": "{\"ok\":true,\"size\":3035,\"type\":\"image/png\",\"png\":true,\"imgW\":256,\"src\":\"api/icon?service=docker2link.docker.1Panel-adminer-w1cn-p9850&app=docker2link&v=2026-12-20T23%3A57%3A11.779Z\"}"
+    },
+    {
+      "name": "后端标记为自定义图标（iconSource=custom, hasCustomIcon=true）",
+      "ok": true,
+      "detail": "{\"iconSource\":\"custom\",\"hasCustomIcon\":true,\"canResetIcon\":true,\"service\":\"docker2link.docker.1Panel-adminer-w1cn-p9850\"}"
+    },
+    {
+      "name": "自定义图标快捷方式的编辑弹窗显示“当前为自定义图标”并提供“恢复默认图标”",
+      "ok": true,
+      "detail": "{\"state\":\"当前为自定义图标\",\"clearText\":\"恢复默认图标\",\"clearHidden\":false}"
+    },
+    {
+      "name": "点击“恢复默认图标”后预览重新提取的默认图标并提示保存后恢复",
+      "ok": true,
+      "detail": "{\"w\":256,\"state\":\"保存后将恢复默认图标\",\"clearText\":\"保留原图标\",\"src\":\"api/icon?service=docker2link.docker.1Panel-adminer-w1cn-p9850&app=docker2link&preview=1&t=\"}"
+    },
+    {
+      "name": "保存后卡片图标恢复为自动提取的 Adminer 图标（1228 字节）",
+      "ok": true,
+      "detail": "{\"ok\":true,\"size\":1228,\"type\":\"image/png\",\"png\":true,\"imgW\":256,\"src\":\"api/icon?service=docker2link.docker.1Panel-adminer-w1cn-p9850&app=docker2link&v=2026-12-20T23%3A57%3A13.649Z\"}"
+    },
+    {
+      "name": "后端恢复为自动图标（iconSource=favicon, hasCustomIcon=false）",
+      "ok": true,
+      "detail": "{\"iconSource\":\"favicon\",\"hasCustomIcon\":false,\"canResetIcon\":true,\"service\":\"docker2link.docker.1Panel-adminer-w1cn-p9850\"}"
+    },
+    {
+      "name": "点击“取消更换”后恢复编辑前的图标状态",
+      "ok": true,
+      "detail": "{\"state\":\"点击左侧图标可更换图标\",\"clearHidden\":true,\"w\":256}"
+    },
+    {
+      "name": "测试快捷方式已清理",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "用户已有快捷方式（searxng）未受影响",
+      "ok": true,
+      "detail": "[{\"svc\":\"docker2link.docker.searxng-p8800\",\"title\":\"searxng\"}]"
+    },
+    {
+      "name": "浏览器控制台无 JS 错误",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "consoleErrors": []
+}

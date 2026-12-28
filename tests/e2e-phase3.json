@@ -1,0 +1,99 @@
+{
+  "phase": "phase3",
+  "at": "2026-12-20T21:54:23.281Z",
+  "results": [
+    {
+      "name": "刷新后关闭状态保持（.off）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "重新打开桌面显示开关",
+      "ok": true,
+      "detail": "toast=已显示到桌面，重开飞牛桌面后生效"
+    },
+    {
+      "name": "复制地址按钮给出反馈",
+      "ok": true,
+      "detail": "toast=已复制地址"
+    },
+    {
+      "name": "“重开飞牛桌面”打开新标签页或给出提示",
+      "ok": true,
+      "detail": "popup=http://192.168.1.2:5666/, toast=已打开飞牛桌面，图标变化会在新桌面中生效"
+    },
+    {
+      "name": "移除确认框文案正确（含名称/地址/不影响容器）",
+      "ok": true,
+      "detail": "「私有测试」（http://192.168.1.2:8800/search?q=demo）会从飞牛桌面上移除 —— 重新打开一次飞牛桌面，图标就不见了；容器本身和它的数据都不受影响。确定移除？"
+    },
+    {
+      "name": "确认移除后卡片减少并提示",
+      "ok": true,
+      "detail": "toast=已移除「私有测试」，重开飞牛桌面后图标消失"
+    },
+    {
+      "name": "移除确认框可取消（卡片数不变）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "删除后刷新页面仍为 2 个卡片",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "浏览器控制台无 JS 错误",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "apiCalls": [
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/desktop",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/icon?service=docker2link.custom.192-168-10-2-8096&v=2026-12-20T21%3A51%3A40.052Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/icon?service=docker2link.docker.1Panel-adminer-w1cn-p9850&v=2026-12-20T21%3A53%3A07.174Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/icon?service=docker2link.custom.192-168-1-200-8800-search-q-de&v=2026-12-20T21%3A51%3A41.862Z",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "url": "/app/docker2link/api/desktop/toggle",
+      "status": 200
+    },
+    {
+      "method": "DELETE",
+      "url": "/app/docker2link/api/desktop?service=docker2link.custom.192-168-1-200-8800-search-q-de",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/icon?service=docker2link.docker.1Panel-adminer-w1cn-p9850&v=2026-12-20T21%3A53%3A07.174Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/icon?service=docker2link.custom.192-168-10-2-8096&v=2026-12-20T21%3A51%3A40.052Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/desktop",
+      "status": 200
+    }
+  ],
+  "consoleErrors": []
+}

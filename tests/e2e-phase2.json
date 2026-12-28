@@ -1,0 +1,74 @@
+{
+  "phase": "phase2",
+  "at": "2026-12-20T21:53:10.004Z",
+  "results": [
+    {
+      "name": "桌面静态图标 URL 可访问且为 PNG",
+      "ok": true,
+      "detail": "{\"status\":200,\"type\":\"image/png\",\"size\":1785}"
+    },
+    {
+      "name": "编辑弹窗回填标题/地址/预览",
+      "ok": true,
+      "detail": "title=Adminer 数据库, url=http://192.168.1.2:9850/, preview=http://192.168.1.2:9850/"
+    },
+    {
+      "name": "编辑时“会打开：”实时预览更新",
+      "ok": true,
+      "detail": "preview=http://192.168.1.2:9850/?server=mysql"
+    },
+    {
+      "name": "保存编辑后标题/地址/打开方式更新",
+      "ok": true,
+      "detail": "Adminer 数据库管理 http://192.168.1.2:9850/?server=mysql 桌面显示 1Panel-adminer-w1cn 窗口内打开"
+    },
+    {
+      "name": "关闭桌面显示开关（卡片 .off + aria-checked=false + 提示）",
+      "ok": true,
+      "detail": "toast=已从桌面隐藏，重开飞牛桌面后生效"
+    },
+    {
+      "name": "浏览器控制台无 JS 错误",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "apiCalls": [
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/desktop",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/icon?service=docker2link.custom.192-168-10-2-8096&v=2026-12-20T21%3A51%3A40.052Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/icon?service=docker2link.custom.192-168-1-200-8800-search-q-de&v=2026-12-20T21%3A51%3A41.862Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/icon?service=docker2link.docker.1Panel-adminer-w1cn-p9850&v=2026-12-20T21%3A51%3A43.917Z",
+      "status": 200
+    },
+    {
+      "method": "PUT",
+      "url": "/app/docker2link/api/desktop",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/icon?service=docker2link.docker.1Panel-adminer-w1cn-p9850&v=2026-12-20T21%3A53%3A07.174Z",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "url": "/app/docker2link/api/desktop/toggle",
+      "status": 200
+    }
+  ],
+  "consoleErrors": []
+}

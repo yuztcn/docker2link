@@ -1,0 +1,199 @@
+#!/bin/bash
+# docker2link 生命周期主控脚本（start / stop / status）。
+#
+# 退出码约定：
+#   start  成功 0 / 失败 1
+#   stop   成功 0 / 失败 1
+#   status 运行中 0 / 未运行 3
+#
+# 后端是一个仅依赖 Node.js 内置模块的 HTTP 服务，挂在飞牛统一网关的
+# Unix 套接字 ${TRIM_APPDEST}/app.sock 上（不占用 TCP 端口）。
+
+TRIM_PKGVAR="${TRIM_PKGVAR:-/var/apps/docker2link/var}"
+TRIM_APPDEST="${TRIM_APPDEST:-/var/apps/docker2link/target}"
+
+APP_NAME="docker2link"
+APP_VERSION="1.0.10"
+LOG_FILE="${TRIM_PKGVAR}/info.log"
+PID_FILE="${TRIM_PKGVAR}/app.pid"
+SOCK_PATH="${TRIM_APPDEST}/app.sock"
+SERVER_JS="${TRIM_APPDEST}/server/server.js"
+
+export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:${PATH:-}"
+
+log_msg() {
+    mkdir -p "${TRIM_PKGVAR}" 2>/dev/null || true
+    echo "$(date '+%Y-%m-%d %H:%M:%S') [main] $1" >> "${LOG_FILE}" 2>/dev/null || true
+}
+
+write_user_error() {
+    if [ -n "${TRIM_TEMP_LOGFILE:-}" ]; then
+        echo "$1" > "${TRIM_TEMP_LOGFILE}" 2>/dev/null || true
+    fi
+    echo "$1" >&2
+}
+
+check_process() {
+    local pid="$1"
+    [ -n "${pid}" ] && kill -0 "${pid}" 2>/dev/null
+}
+
+# 在 NAS 上查找 Node.js 运行时（本应用依赖系统里已安装的 nodejs 应用）。
+resolve_node() {
+    local cand
+    for cand in \
+        /var/apps/nodejs_v22/target/bin/node \
+        /usr/local/apps/@appcenter/nodejs_v22/bin/node \
+        /var/apps/nodejs_v22/bin/node \
+        /vol1/@appcenter/nodejs_v22/bin/node; do
+        if [ -x "${cand}" ]; then
+            echo "${cand}"
+            return 0
+        fi
+    done
+    cand="$(command -v node 2>/dev/null || true)"
+    if [ -n "${cand}" ] && [ -x "${cand}" ]; then
+        echo "${cand}"
+        return 0
+    fi
+    for cand in /vol*/@appcenter/nodejs_v*/bin/node /usr/local/apps/@appcenter/nodejs_v*/bin/node; do
+        if [ -x "${cand}" ]; then
+            echo "${cand}"
+            return 0
+        fi
+    done
+    return 1
+}
+
+status() {
+    if [ -f "${PID_FILE}" ]; then
+        pid=$(head -n 1 "${PID_FILE}" | tr -d '[:space:]')
+        if check_process "${pid}"; then
+            return 0
+        fi
+        rm -f "${PID_FILE}"
+    fi
+    return 1
+}
+
+start_process() {
+    if status; then
+        return 0
+    fi
+
+    log_msg "Starting ${APP_NAME} ${APP_VERSION}..."
+
+    if [ ! -f "${SERVER_JS}" ]; then
+        log_msg "ERROR: server file not found: ${SERVER_JS}"
+        write_user_error "未找到 Docker快捷方式 的服务文件，请尝试重新安装。"
+        return 1
+    fi
+
+    local node_bin
+    node_bin="$(resolve_node || true)"
+    if [ -z "${node_bin}" ]; then
+        log_msg "ERROR: Node.js runtime not found (nodejs_v22)"
+        write_user_error "未找到 Node.js 运行时（nodejs_v22），请在应用中心确认 nodejs_v22 已安装。"
+        return 1
+    fi
+
+    mkdir -p "${TRIM_PKGVAR}/data/icons" 2>/dev/null || true
+    mkdir -p "${TRIM_APPDEST}/ui/images" 2>/dev/null || true
+
+    export D2L_APPNAME="${APP_NAME}"
+    export D2L_VERSION="${APP_VERSION}"
+    export D2L_APPDEST="${TRIM_APPDEST}"
+    export D2L_PKGVAR="${TRIM_PKGVAR}"
+    export D2L_DATA="${TRIM_PKGVAR}/data"
+    export D2L_SOCKET="${SOCK_PATH}"
+    export D2L_UI="${TRIM_APPDEST}/ui"
+    if [ -n "${PORT:-}" ]; then
+        export D2L_PORT="${PORT}"
+    fi
+
+    # 清理上一次异常退出可能残留的套接字文件。
+    rm -f "${SOCK_PATH}" 2>/dev/null || true
+
+    "${node_bin}" "${SERVER_JS}" >> "${LOG_FILE}" 2>&1 &
+    local pid=$!
+    printf "%s" "${pid}" > "${PID_FILE}"
+    log_msg "Started node (${node_bin}) with PID ${pid}"
+
+    # 等待进程存活且 Unix 套接字就绪（40 x 0.2s = 8s）。
+    local waited=0
+    while [ "${waited}" -lt 40 ]; do
+        if ! check_process "${pid}"; then
+            log_msg "ERROR: process ${pid} exited right after startup"
+            write_user_error "${APP_NAME} 启动后立即退出，请查看 ${LOG_FILE}。"
+            rm -f "${PID_FILE}"
+            return 1
+        fi
+        if [ -S "${SOCK_PATH}" ]; then
+            break
+        fi
+        sleep 0.2
+        waited=$((waited + 1))
+    done
+
+    if [ -S "${SOCK_PATH}" ]; then
+        log_msg "Unix socket ${SOCK_PATH} is ready (waited $((waited * 200))ms)."
+    else
+        log_msg "WARN: socket ${SOCK_PATH} not ready after 8s; gateway may return 502 until it is."
+    fi
+
+    log_msg "${APP_NAME} is running."
+    return 0
+}
+
+stop_process() {
+    log_msg "Stopping ${APP_NAME}..."
+
+    if [ -r "${PID_FILE}" ]; then
+        pid=$(head -n 1 "${PID_FILE}" | tr -d '[:space:]')
+        if ! check_process "${pid}"; then
+            rm -f "${PID_FILE}"
+            rm -f "${SOCK_PATH}" 2>/dev/null || true
+            log_msg "Process ${pid} was not running, cleaned PID file."
+            return 0
+        fi
+
+        kill -TERM "${pid}" >> "${LOG_FILE}" 2>&1 || true
+
+        local count=0
+        while check_process "${pid}" && [ "${count}" -lt 10 ]; do
+            sleep 1
+            count=$((count + 1))
+        done
+
+        if check_process "${pid}"; then
+            log_msg "send KILL signal to PID:${pid}..."
+            kill -KILL "${pid}" 2>/dev/null || true
+            sleep 1
+        fi
+        rm -f "${PID_FILE}"
+    fi
+
+    rm -f "${SOCK_PATH}" 2>/dev/null || true
+    log_msg "${APP_NAME} stopped."
+    return 0
+}
+
+case "${1:-}" in
+start)
+    start_process
+    ;;
+stop)
+    stop_process
+    ;;
+status)
+    if status; then
+        exit 0
+    else
+        exit 3
+    fi
+    ;;
+*)
+    write_user_error "未知的运行控制指令: ${1:-<空>}（应为 start / stop / status）"
+    exit 1
+    ;;
+esac

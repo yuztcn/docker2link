@@ -1,0 +1,24 @@
+{
+  "phase": "cleanup",
+  "at": "2026-12-20T22:06:57.106Z",
+  "results": [
+    {
+      "name": "清理所有测试快捷方式",
+      "ok": true,
+      "detail": "remaining=0"
+    },
+    {
+      "name": "浏览器控制台无 JS 错误",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "apiCalls": [
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/desktop",
+      "status": 200
+    }
+  ],
+  "consoleErrors": []
+}

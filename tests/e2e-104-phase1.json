@@ -1,0 +1,429 @@
+{
+  "phase": "phase1",
+  "at": "2026-12-20T22:57:10.116Z",
+  "results": [
+    {
+      "name": "初始列表加载正常（本应用无遗留测试条目）",
+      "ok": true,
+      "detail": "own=0, all=2"
+    },
+    {
+      "name": "其它应用创建的 Docker 快捷方式可显示且带“其它应用”标签",
+      "ok": true,
+      "detail": "[{\"svc\":\"cowbutler.docker.qinglong-p15700\",\"title\":\"青龙\",\"tags\":[\"qinglong\",\"其它应用\",\"新标签打开\"]},{\"svc\":\"cowbutler.docker.woc-panel-p36080\",\"title\":\"云微\",\"tags\":[\"woc-panel\",\"其它应用\",\"新标签打开\"]}]"
+    },
+    {
+      "name": "容器列表加载（13 个，运行中标记存在）",
+      "ok": true,
+      "detail": "rows=13, runningDots=10"
+    },
+    {
+      "name": "默认页签为“从容器添加”，名称提示“选择容器后自动填入，可修改”",
+      "ok": true,
+      "detail": "hint=选择容器后自动填入，可修改, placeholder=图标名称"
+    },
+    {
+      "name": "未选容器提交给出提示",
+      "ok": true,
+      "detail": "toast=请先选择要添加的容器"
+    },
+    {
+      "name": "容器搜索过滤生效",
+      "ok": true,
+      "detail": "filtered=1"
+    },
+    {
+      "name": "选择容器后自动填入容器名称",
+      "ok": true,
+      "detail": "title=1Panel-adminer-w1cn"
+    },
+    {
+      "name": "选择容器后自动填入地址",
+      "ok": true,
+      "detail": "url=http://192.168.1.2:9850/"
+    },
+    {
+      "name": "映射端口 chips 显示",
+      "ok": true,
+      "detail": "chips=映射端口 9850 → 8080"
+    },
+    {
+      "name": "容器行选中高亮",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Adminer 图标预览加载（256×256，来自容器图标接口）",
+      "ok": true,
+      "detail": "{\"w\":256,\"h\":256,\"src\":\"api/container-icon?container=1Panel-adminer-w1cn&port=9850&t=1797807414934\"}"
+    },
+    {
+      "name": "Adminer 提取到真实站点图标（GIF favicon 解码，PNG 1228 字节）",
+      "ok": true,
+      "detail": "{\"ok\":true,\"size\":1228,\"type\":\"image/png\",\"source\":\"favicon\",\"png\":true}"
+    },
+    {
+      "name": "图标提示为“已自动提取容器图标”",
+      "ok": true,
+      "detail": "已自动提取容器图标，点击左侧可自定义"
+    },
+    {
+      "name": "切换容器后名称同步更新为 searxng",
+      "ok": true,
+      "detail": "title=searxng, url=http://192.168.1.2:8800/"
+    },
+    {
+      "name": "searxng 提取到真实站点图标（favicon 5036 字节）",
+      "ok": true,
+      "detail": "{\"ok\":true,\"size\":5036,\"type\":\"image/png\",\"source\":\"favicon\",\"png\":true}"
+    },
+    {
+      "name": "无图标容器提示“未提取到容器图标，已使用默认图标”",
+      "ok": true,
+      "detail": "hint=未提取到容器图标，已使用默认图标，点击左侧可自定义, bytes={\"ok\":true,\"size\":5530,\"type\":\"image/png\",\"source\":\"generated\",\"png\":true}"
+    },
+    {
+      "name": "手动修改的标题在切换容器时保留",
+      "ok": true,
+      "detail": "title=我的手动标题"
+    },
+    {
+      "name": "重新打开添加弹窗后标题恢复自动填充为容器名",
+      "ok": true,
+      "detail": "title=1Panel-adminer-w1cn"
+    },
+    {
+      "name": "容器快捷方式卡片出现（名称自动取容器名）",
+      "ok": true,
+      "detail": "title=1Panel-adminer-w1cn"
+    },
+    {
+      "name": "service 命名符合 docker2link.docker.<容器>-p<端口>",
+      "ok": true,
+      "detail": "service=docker2link.docker.1Panel-adminer-w1cn-p9850"
+    },
+    {
+      "name": "保存后卡片图标与提取的容器图标一致（PNG 1228 字节）",
+      "ok": true,
+      "detail": "{\"ok\":true,\"size\":1228,\"type\":\"image/png\",\"png\":true,\"imgW\":256}"
+    },
+    {
+      "name": "自定义页签提示与占位符切换",
+      "ok": true,
+      "detail": "hint=必填，最多 200 字, ph=比如 Jellyfin 影音"
+    },
+    {
+      "name": "自定义模式未填名称给出提示",
+      "ok": true,
+      "detail": "toast=请填写名称（最多 200 字）"
+    },
+    {
+      "name": "自定义快捷方式卡片出现",
+      "ok": true,
+      "detail": "card=Jellyfin 影音 http://192.168.10.2:8096/ 桌面显示 自定义 新标签打开"
+    },
+    {
+      "name": "三条自有卡片与标签/计数正确",
+      "ok": true,
+      "detail": "count=5 个图标, card=私有测试 http://192.168.1.2:8800/search?q=demo 桌面显示 自定义 窗口内打开"
+    },
+    {
+      "name": "卡片 URL 带路径与查询参数",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "重复添加同一容器为更新（不新增卡片，标题更新）",
+      "ok": true,
+      "detail": "cards=3"
+    },
+    {
+      "name": "刷新页面后三条自有快捷方式仍在",
+      "ok": true,
+      "detail": "own=3"
+    },
+    {
+      "name": "浏览器控制台无 JS 错误",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "apiCalls": [
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/desktop",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/icon?service=cowbutler.docker.qinglong-p15700&app=cowbutler&v=r3152545",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/icon?service=cowbutler.docker.woc-panel-p36080&app=cowbutler&v=r3381850",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/icon?service=docker2link.docker.1Panel-adminer-w1cn-p9850&app=docker2link&v=2026-12-20T22%3A56%3A12.872Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/icon?service=docker2link.custom.192-168-1-200-8800-search-q-de&app=docker2link&v=2026-12-20T22%3A56%3A11.431Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/icon?service=docker2link.custom.192-168-10-2-8096&app=docker2link&v=2026-12-20T22%3A56%3A08.450Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/desktop",
+      "status": 200
+    },
+    {
+      "method": "DELETE",
+      "url": "/app/docker2link/api/desktop?service=docker2link.docker.1Panel-adminer-w1cn-p9850&app=docker2link",
+      "status": 200
+    },
+    {
+      "method": "DELETE",
+      "url": "/app/docker2link/api/desktop?service=docker2link.custom.192-168-10-2-8096&app=docker2link",
+      "status": 200
+    },
+    {
+      "method": "DELETE",
+      "url": "/app/docker2link/api/desktop?service=docker2link.custom.192-168-1-200-8800-search-q-de&app=docker2link",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/desktop",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/icon?service=cowbutler.docker.qinglong-p15700&app=cowbutler&v=r3152545",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/icon?service=cowbutler.docker.woc-panel-p36080&app=cowbutler&v=r3381850",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/containers",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/container-icon?container=1Panel-adminer-w1cn&port=9850&t=1797807414934",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/container-icon?container=1Panel-adminer-w1cn&port=9850&meta=1",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/container-icon?container=1Panel-adminer-w1cn&port=9850&t=1797807414934",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/container-icon?container=searxng&port=8800&t=1797807415504",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/container-icon?container=searxng&port=8800&meta=1",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/container-icon?container=searxng&port=8800&t=1797807415504",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/container-icon?container=python&port=5000&t=1797807415745",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/container-icon?container=python&port=5000&meta=1",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/container-icon?container=python&port=5000&t=1797807415745",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/container-icon?container=1Panel-adminer-w1cn&port=9850&t=1797807416286",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/container-icon?container=1Panel-adminer-w1cn&port=9850&meta=1",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/container-icon?container=searxng&port=8800&t=1797807416497",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/container-icon?container=searxng&port=8800&meta=1",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/containers",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/container-icon?container=1Panel-adminer-w1cn&port=9850&t=1797807417608",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/container-icon?container=1Panel-adminer-w1cn&port=9850&meta=1",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "url": "/app/docker2link/api/desktop",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/desktop",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/icon?service=docker2link.docker.1Panel-adminer-w1cn-p9850&app=docker2link&v=2026-12-20T22%3A56%3A59.126Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/icon?service=docker2link.docker.1Panel-adminer-w1cn-p9850&app=docker2link&v=2026-12-20T22%3A56%3A59.126Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/containers",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "url": "/app/docker2link/api/desktop",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/desktop",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/icon?service=docker2link.docker.1Panel-adminer-w1cn-p9850&app=docker2link&v=2026-12-20T22%3A56%3A59.126Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/icon?service=docker2link.custom.192-168-10-2-8096&app=docker2link&v=2026-12-20T22%3A57%3A04.982Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/containers",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "url": "/app/docker2link/api/desktop",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/desktop",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/icon?service=docker2link.custom.192-168-1-200-8800-search-q-de&app=docker2link&v=2026-12-20T22%3A57%3A07.879Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/containers",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/container-icon?container=1Panel-adminer-w1cn&port=9850&t=1797807427844",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/container-icon?container=1Panel-adminer-w1cn&port=9850&meta=1",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "url": "/app/docker2link/api/desktop",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/desktop",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/icon?service=docker2link.docker.1Panel-adminer-w1cn-p9850&app=docker2link&v=2026-12-20T22%3A57%3A09.406Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/desktop",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/icon?service=cowbutler.docker.qinglong-p15700&app=cowbutler&v=r3152545",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/icon?service=docker2link.custom.192-168-10-2-8096&app=docker2link&v=2026-12-20T22%3A57%3A04.982Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/icon?service=docker2link.custom.192-168-1-200-8800-search-q-de&app=docker2link&v=2026-12-20T22%3A57%3A07.879Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/icon?service=cowbutler.docker.woc-panel-p36080&app=cowbutler&v=r3381850",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/icon?service=docker2link.docker.1Panel-adminer-w1cn-p9850&app=docker2link&v=2026-12-20T22%3A57%3A09.406Z",
+      "status": 200
+    }
+  ],
+  "consoleErrors": []
+}

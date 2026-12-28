@@ -1,0 +1,219 @@
+{
+  "phase": "phase1",
+  "at": "2026-12-20T21:51:44.533Z",
+  "results": [
+    {
+      "name": "空态计数正确（0 个图标）",
+      "ok": true,
+      "detail": "countText=0 个图标, cards=0"
+    },
+    {
+      "name": "空态插画显示",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "容器列表加载（13 个，运行中标记存在）",
+      "ok": true,
+      "detail": "rows=13, runningDots=10"
+    },
+    {
+      "name": "默认页签为“从容器添加”且提示“不填就用容器名”",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "未选容器提交给出提示",
+      "ok": true,
+      "detail": "toast=请先选择要添加的容器"
+    },
+    {
+      "name": "容器搜索过滤生效",
+      "ok": true,
+      "detail": "filtered=1"
+    },
+    {
+      "name": "选择容器后自动填入地址",
+      "ok": true,
+      "detail": "url=http://192.168.1.2:9850/"
+    },
+    {
+      "name": "映射端口 chips 显示",
+      "ok": true,
+      "detail": "chips=映射端口 9850 → 8080"
+    },
+    {
+      "name": "容器行选中高亮",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "容器快捷方式卡片出现（名称取容器名）",
+      "ok": true,
+      "detail": "card=1Panel-adminer-w1cn http://192.168.1.2:9850/ 桌面显示 1Panel-adminer-w1cn 新标签打开"
+    },
+    {
+      "name": "卡片图标加载成功（naturalWidth>0）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "service 命名符合 docker2link.docker.<容器>-p<端口>",
+      "ok": true,
+      "detail": "service=docker2link.docker.1Panel-adminer-w1cn-p9850"
+    },
+    {
+      "name": "自定义页签提示与占位符切换",
+      "ok": true,
+      "detail": "hint=必填，最多 200 字, ph=比如 Jellyfin 影音"
+    },
+    {
+      "name": "自定义模式未填名称给出提示",
+      "ok": true,
+      "detail": "toast=请填写名称（最多 200 字）"
+    },
+    {
+      "name": "自定义快捷方式卡片出现",
+      "ok": true,
+      "detail": "card=Jellyfin 影音 http://192.168.10.2:8096/ 桌面显示 自定义 新标签打开"
+    },
+    {
+      "name": "三条卡片计数与标签正确",
+      "ok": true,
+      "detail": "count=3 个图标, card=私有测试 http://192.168.1.2:8800/search?q=demo 桌面显示 自定义 窗口内打开"
+    },
+    {
+      "name": "三条卡片图标均加载成功",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "卡片 URL 带路径与查询参数",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "重复添加同一容器为更新（不新增卡片，标题更新）",
+      "ok": true,
+      "detail": "cards=3"
+    },
+    {
+      "name": "刷新页面后三条快捷方式仍在",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "浏览器控制台无 JS 错误",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "apiCalls": [
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/desktop",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/containers",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "url": "/app/docker2link/api/desktop",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/desktop",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/icon?service=docker2link.docker.1Panel-adminer-w1cn-p9850&v=2026-12-20T21%3A51%3A34.992Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/containers",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "url": "/app/docker2link/api/desktop",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/desktop",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/icon?service=docker2link.custom.192-168-10-2-8096&v=2026-12-20T21%3A51%3A40.052Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/containers",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "url": "/app/docker2link/api/desktop",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/desktop",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/icon?service=docker2link.custom.192-168-1-200-8800-search-q-de&v=2026-12-20T21%3A51%3A41.862Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/containers",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "url": "/app/docker2link/api/desktop",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/desktop",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/icon?service=docker2link.docker.1Panel-adminer-w1cn-p9850&v=2026-12-20T21%3A51%3A43.917Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/desktop",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/icon?service=docker2link.custom.192-168-10-2-8096&v=2026-12-20T21%3A51%3A40.052Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/icon?service=docker2link.custom.192-168-1-200-8800-search-q-de&v=2026-12-20T21%3A51%3A41.862Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/icon?service=docker2link.docker.1Panel-adminer-w1cn-p9850&v=2026-12-20T21%3A51%3A43.917Z",
+      "status": 200
+    }
+  ],
+  "consoleErrors": []
+}

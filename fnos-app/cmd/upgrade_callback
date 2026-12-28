@@ -1,0 +1,4 @@
+#!/bin/bash
+set -u
+rm -f "/tmp/docker2link-upgrading" 2>/dev/null || true
+exit 0

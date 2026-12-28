@@ -1,0 +1,54 @@
+{
+  "phase": "cleanup",
+  "at": "2026-12-20T22:58:03.841Z",
+  "results": [
+    {
+      "name": "清理所有测试快捷方式",
+      "ok": true,
+      "detail": "left=0, removedApi=[], own=0"
+    },
+    {
+      "name": "浏览器控制台无 JS 错误",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "apiCalls": [
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/desktop",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/icon?service=cowbutler.docker.qinglong-p15700&app=cowbutler&v=r3152545",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/icon?service=cowbutler.docker.woc-panel-p36080&app=cowbutler&v=r3381850",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/desktop",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/desktop",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/icon?service=cowbutler.docker.woc-panel-p36080&app=cowbutler&v=r3381850",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/app/docker2link/api/icon?service=cowbutler.docker.qinglong-p15700&app=cowbutler&v=r3152545",
+      "status": 200
+    }
+  ],
+  "consoleErrors": []
+}

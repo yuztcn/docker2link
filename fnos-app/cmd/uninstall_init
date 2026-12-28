@@ -1,0 +1,111 @@
+#!/bin/bash
+# 卸载前钩子：根据卸载向导的选择处理本应用生成的桌面快捷方式。
+#   wizard_keep_docker_shortcuts=keep   （默认）保留 Docker 容器快捷方式（docker2link.docker.*）
+#   wizard_keep_docker_shortcuts=delete 同时删除本应用创建的 Docker 容器与自定义快捷方式
+# 覆盖升级窗口内跳过清理，避免升级时丢失用户快捷方式。
+#
+# 注意：飞牛卸载器会在 uninstall_callback 返回后再清理 entry 表中属于本应用的条目，
+# 因此选择保留时这里先把 Docker 快捷方式备份到持久化数据目录，由 uninstall_callback
+# 启动后台收尾进程在卸载器清理完成后写回（详见 uninstall_callback）。
+set -u
+
+UPGRADE_FLAG="/tmp/docker2link-upgrading"
+UPGRADING=0
+if [ -f "${UPGRADE_FLAG}" ]; then
+    flag_time="$(cat "${UPGRADE_FLAG}" 2>/dev/null || echo 0)"
+    now_time="$(date +%s)"
+    diff_time=$((now_time - flag_time))
+    if [ "${diff_time}" -ge 0 ] && [ "${diff_time}" -le 600 ]; then
+        # 升级窗口：跳过“删除自定义快捷方式”的清理，但仍要备份桌面入口行。
+        # 升级流程同样会走卸载器并清理 entry 表中本应用的行，若不备份，
+        # 升级后快捷方式会丢失（即“偶发丢失”的主要来源）。
+        UPGRADING=1
+    fi
+fi
+rm -f "${UPGRADE_FLAG}" 2>/dev/null || true
+
+log_msg() {
+    if [ -n "${TRIM_TEMP_LOGFILE:-}" ]; then
+        printf '%s\n' "$1" >> "${TRIM_TEMP_LOGFILE}" 2>/dev/null || true
+    fi
+}
+
+export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:${PATH:-}"
+
+DATA_DIR="${TRIM_PKGVAR:-/var/apps/docker2link/var}/data"
+META_FILE="${DATA_DIR}/shortcuts.json"
+ICON_DIR="${DATA_DIR}/icons"
+APPDEST="${TRIM_APPDEST:-/usr/local/apps/@appcenter/docker2link}"
+BACKUP_DIR="${DATA_DIR}/.uninstall-keep"
+
+# 向导字段：wizard_keep_docker_shortcuts = keep | delete；直接执行脚本（无向导环境变量）时默认保留。
+KEEP_DOCKER="${wizard_keep_docker_shortcuts:-${wizard_shortcut_action:-keep}}"
+case "${KEEP_DOCKER}" in
+    delete|remove|false|no) KEEP_DOCKER="delete" ;;
+    *) KEEP_DOCKER="keep" ;;
+esac
+
+# 把本应用全部快捷方式的 entry / user_desktop_entry 行导出为 CSV 备份（位于持久化数据目录）。
+# 升级窗口与“保留”卸载都会用到：升级时卸载器会清理 entry 表，需据此写回。
+backup_docker_shortcuts() {
+    rm -rf "${BACKUP_DIR}" 2>/dev/null || true
+    mkdir -p "${BACKUP_DIR}" 2>/dev/null || { log_msg "[docker2link] 创建备份目录失败: ${BACKUP_DIR}"; return 1; }
+    chmod 700 "${BACKUP_DIR}" 2>/dev/null || true
+    psql -X -q -U postgres -d trim_sac -v ON_ERROR_STOP=1 <<PSQL
+\copy (SELECT source, app_name, service_name, app_id, app_type, title, "desc", icon, open_type, gateway_socket, gateway_prefix, url, full_url, fn_connect_allow_proxy, is_admin, is_display, display_order, status, file, state, micro_app, native_app, install_time, update_time, created_at, updated_at, feature, app_source FROM entry WHERE source = 'trim.app-center' AND app_name = 'docker2link' AND (service_name LIKE 'docker2link.docker.%' OR service_name LIKE 'docker2link.custom.%') ORDER BY id) TO '${BACKUP_DIR}/entries.csv' WITH (FORMAT csv, HEADER true)
+\copy (SELECT uid, parent_id, item_type, app_name, service_name, entry_id, name, folder_path, sort, is_deleted, created_at, updated_at FROM user_desktop_entry WHERE app_name = 'docker2link' AND (service_name LIKE 'docker2link.docker.%' OR service_name LIKE 'docker2link.custom.%') ORDER BY uid, service_name) TO '${BACKUP_DIR}/ude.csv' WITH (FORMAT csv, HEADER true)
+PSQL
+    local rc=$?
+    if [ "${rc}" != "0" ]; then
+        log_msg "[docker2link] 备份 Docker 快捷方式失败 (rc=${rc})"
+        return 1
+    fi
+    # 把卸载后钩子复制为后台收尾脚本，避免卸载过程中 cmd 目录被移除后无法执行。
+    local script_dir
+    script_dir="$(cd "$(dirname "$0")" 2>/dev/null && pwd)"
+    if [ -n "${script_dir}" ] && [ -f "${script_dir}/uninstall_callback" ]; then
+        cp -f "${script_dir}/uninstall_callback" "${BACKUP_DIR}/restore-worker.sh" 2>/dev/null || true
+        chmod 700 "${BACKUP_DIR}/restore-worker.sh" 2>/dev/null || true
+    fi
+    return 0
+}
+
+if [ "${KEEP_DOCKER}" = "keep" ]; then
+    log_msg "[docker2link] 卸载选项：保留 Docker 容器快捷方式（仅移除自定义地址快捷方式）"
+    if [ "${UPGRADING}" = "0" ]; then
+        # 真正的卸载：移除自定义地址快捷方式
+        if command -v psql >/dev/null 2>&1; then
+            psql -X -q -U postgres -d trim_sac -c "BEGIN; DELETE FROM user_desktop_entry WHERE app_name = 'docker2link' AND service_name LIKE 'docker2link.custom.%'; DELETE FROM entry WHERE source = 'trim.app-center' AND app_name = 'docker2link' AND service_name LIKE 'docker2link.custom.%'; COMMIT;" >/dev/null 2>&1 || true
+        fi
+    fi
+    # 备份全部本应用快捷方式（升级窗口同样需要备份，否则卸载器清理后条目丢失）
+    if command -v psql >/dev/null 2>&1; then
+        backup_docker_shortcuts || true
+    fi
+    # 保留 Docker 快捷方式：图标与元数据继续保存在持久化的应用数据目录（重装后自动恢复），
+    # 同时把图标再复制到数据目录的图标备份中，尽量保证卸载后图标仍可读取。
+    if [ -d "${APPDEST}/ui/images" ]; then
+        mkdir -p "${ICON_DIR}" 2>/dev/null || true
+        cp -f "${APPDEST}/ui/images"/dk-*.png "${ICON_DIR}/" 2>/dev/null || true
+    fi
+else
+    log_msg "[docker2link] 卸载选项：删除 Docker 容器快捷方式"
+    if [ "${UPGRADING}" = "0" ]; then
+        # 真正的卸载：同时删除 Docker 与自定义快捷方式
+        rm -rf "${BACKUP_DIR}" 2>/dev/null || true
+        if command -v psql >/dev/null 2>&1; then
+            psql -X -q -U postgres -d trim_sac -c "BEGIN; DELETE FROM user_desktop_entry WHERE app_name = 'docker2link' AND (service_name LIKE 'docker2link.docker.%' OR service_name LIKE 'docker2link.custom.%'); DELETE FROM entry WHERE source = 'trim.app-center' AND app_name = 'docker2link' AND (service_name LIKE 'docker2link.docker.%' OR service_name LIKE 'docker2link.custom.%'); COMMIT;" >/dev/null 2>&1 || true
+        fi
+        # 清理本应用的元数据与图标缓存（重装后是干净状态）。
+        rm -f "${META_FILE}" 2>/dev/null || true
+        rm -rf "${ICON_DIR}" 2>/dev/null || true
+        rm -f "${APPDEST}/ui/images"/dk-*.png 2>/dev/null || true
+    fi
+    # 升级窗口：不做任何删除，直接备份全部桌面入口行，等待恢复进程写回。
+    if command -v psql >/dev/null 2>&1; then
+        backup_docker_shortcuts || true
+    fi
+fi
+
+rm -f "${TRIM_APPDEST:-}/app.sock" 2>/dev/null || true
+exit 0

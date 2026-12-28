@@ -1,0 +1,36 @@
+{
+  "mode": "with-shortcuts",
+  "at": "2026-12-20T21:56:37.699Z",
+  "results": [
+    {
+      "name": "飞牛桌面上出现「Adminer 数据库管理」快捷方式",
+      "ok": true,
+      "detail": "{\"x\":714,\"y\":691,\"w\":128,\"h\":98,\"left\":650,\"top\":642}"
+    },
+    {
+      "name": "飞牛桌面上出现「Jellyfin 影音」快捷方式",
+      "ok": true,
+      "detail": "{\"x\":714,\"y\":802,\"w\":80,\"h\":80,\"left\":674,\"top\":762}"
+    },
+    {
+      "name": "已删除的「私有测试」不出现在桌面",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "桌面图标引用了本应用生成的图标文件",
+      "ok": true,
+      "detail": "/app-center-static/serviceicon/docker2link/ui/images/dk-1panel-adminer-w1cn-p9850_{0}.png?size=256"
+    },
+    {
+      "name": "点击桌面图标（窗口内打开）打开了目标地址（新标签页或内嵌 iframe）",
+      "ok": true,
+      "detail": "newPages=[], frameUrls=[\"http://192.168.1.2:9850/?server=mysql\"]"
+    },
+    {
+      "name": "桌面页面无 JS 异常",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

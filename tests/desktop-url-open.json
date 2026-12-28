@@ -1,0 +1,15 @@
+{
+  "at": "2026-12-20T21:59:05.224Z",
+  "results": [
+    {
+      "name": "编辑弹窗将打开方式改为“新标签打开”并保存",
+      "ok": true,
+      "detail": "Adminer 数据库管理 http://192.168.1.2:9850/?server=mysql 桌面显示 1Panel-adminer-w1cn 新标签打开"
+    },
+    {
+      "name": "点击桌面图标（新标签打开）打开目标地址 Adminer",
+      "ok": true,
+      "detail": "{\"url\":\"http://192.168.1.2:9850/?server=mysql\",\"title\":\"登录 - mysql - Adminer\",\"text\":\"登录\\n系统\\t\\nMySQL / MariaDB\\nPostgreSQL\\nSQLite\\nMS SQL\\nOracle\\n\\n服务器\\t\\n用户名\\t\\n密码\\t\\n数据库\\t\\n\\n 保持登录\\n\\nAdminer 6.2.0 6.3.3\\n语言: \\nEnglish\\nBaha\"}"
+    }
+  ]
+}

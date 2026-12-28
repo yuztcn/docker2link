@@ -1,0 +1,21 @@
+{
+  "mode": "after-cleanup",
+  "at": "2026-12-20T22:07:05.881Z",
+  "results": [
+    {
+      "name": "重开桌面后快捷方式图标已消失",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "应用主图标「docker快捷方式」仍在桌面",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "桌面页面无 JS 异常",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}
